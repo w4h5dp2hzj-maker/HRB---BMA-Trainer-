@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BMA-Trainer FIZ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sachlich, wie das echte Gerät im Objekt – Ausbildung, kein Spielzeug
+   IDEA: Siemens-FIZ: schwarze Frontplatten mit weißer Beschriftung und Trennlinien
+   PICTURE: FAT und FBF selbst, Tastenanordnung wie am Original
+   COLOUR and TYPE: Weiß als Grund, Schwarz für Geräte, Rot/Gelb/Grün nur in LEDs; Arimo + Share Tech Mono
+   LAYOUT: Geräte links, Ausbilderpult rechts; auf dem Handy gestapelt */
+:root{color-scheme:light;--bg:#fff;--ink:#111;--mut:#5f5f5f;--line:#dcdcdc;--soft:#f4f4f4;--red:#d3121a;--panel:#111;--rule:#e9e9e9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Arimo,Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding:18px max(4vw,16px) 4px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+.top h1{font-size:clamp(26px,4vw,36px)}
+.top p{margin:0;color:var(--mut);font-size:15px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;padding:12px max(4vw,16px) 40px;max-width:1240px;margin:0 auto}
+@media(min-width:1000px){.wrap{grid-template-columns:minmax(0,560px) minmax(0,1fr);align-items:start}}
+</style>
+<header class="top">
+  <h1>BMA-Trainer · FIZ</h1>
+  <p>Klickbarer Prototyp nach Vorbild Siemens: FAT oben, FBF unten</p>
+</header>
+
+<main class="wrap">
+<section class="fiz" aria-label="Feuerwehr-Informationszentrum">
+<style>
+.fiz{display:grid;gap:10px;background:#1c1c1c;padding:12px;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.28)}
+.dev{background:var(--panel);color:#fff;border-radius:4px;box-shadow:inset 0 0 0 1px #2c2c2c}
+.ttl{font-weight:400;font-size:clamp(22px,5vw,30px);padding:14px 16px 6px;letter-spacing:-.01em}
+.fbf .ttl{font-weight:700;padding:22px 16px 20px;border-bottom:2px solid var(--rule)}
+/* Display */
+.disp{display:grid;grid-template-columns:auto minmax(0,1fr) 22px;gap:0 10px;padding:4px 16px 16px;align-items:center}
+.disp .cap{grid-column:2;font-size:12px;margin-bottom:2px}
+.disp .lb{font-size:12px;line-height:1.15;text-align:right}
+.lcd{grid-row:2/4;grid-column:2;background:linear-gradient(#c3c8b6,#aeb4a0);color:#1d2318;border:3px solid #050505;box-shadow:inset 0 2px 6px rgba(0,0,0,.35);padding:8px 10px;font:clamp(15px,3.2vw,19px)/1.5 "Share Tech Mono",monospace}
+.lcd div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.5em}
+.disp .ln{grid-row:2/4;grid-column:3;border-top:2px solid #fff;align-self:center}
+/* FAT-Bedienteil */
+.fatops{display:grid;grid-template-columns:1.2fr 1fr 1.1fr;border-top:2px solid var(--rule)}
+.fatops>div{padding:12px 10px;display:grid;justify-items:center;align-content:center;gap:6px;text-align:center;font-size:13px}
+.fatops>div+div{border-left:2px solid var(--rule)}
+.arr{display:flex;align-items:center;gap:10px;font-size:26px;line-height:1}
+.mid{padding:0!important;align-content:stretch!important}
+.mid>div{display:grid;justify-items:center;gap:4px;padding:10px 6px}
+.mid>div+div{border-top:2px solid var(--rule)}
+.ledcol{justify-items:start!important;gap:12px!important}
+/* Tasten */
+.k{position:relative;width:54px;height:54px;flex:none;border-radius:3px;border:5px solid #050505;background:linear-gradient(145deg,#fff,#cfd2d4);box-shadow:0 0 0 1px #3a3a3a,inset 0 -3px 6px rgba(0,0,0,.18);overflow:hidden}
+.k:active,.k.hold{background:linear-gradient(145deg,#e4e6e7,#b9bcbe)}
+.k::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--red)}
+.k.hold::after{animation:fill 4s linear forwards}
+@keyframes fill{to{width:100%}}
+.k:disabled{cursor:not-allowed}
+/* LEDs */
+.led{display:flex;align-items:center;gap:9px;font-size:14px;line-height:1.15;text-align:left}
+.led i{flex:none;width:13px;height:13px;border-radius:50%;background:#4a4a46;box-shadow:inset 0 -2px 2px rgba(0,0,0,.6),0 0 0 2px #222}
+.led.g i{background:#244a26}.led.r i{background:#4d1515}.led.y i{background:#4d4214}.led.o i{background:#4d3012}
+.led.on.g i{background:#4dff5a;box-shadow:0 0 10px 2px rgba(77,255,90,.6)}
+.led.on.r i{background:#ff2a1f;box-shadow:0 0 10px 3px rgba(255,40,30,.75)}
+.led.on.y i{background:#ffd21a;box-shadow:0 0 10px 2px rgba(255,210,26,.7)}
+.led.on.o i{background:#ff9a1a;box-shadow:0 0 10px 2px rgba(255,154,26,.7)}
+.led.blink i{animation:bl .8s steps(1) infinite}
+@keyframes bl{50%{filter:brightness(.25);box-shadow:none}}
+/* FBF-Raster */
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.cell{min-height:84px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:2px solid var(--rule)}
+.cell:nth-child(odd){border-right:2px solid var(--rule)}
+.cell:nth-last-child(-n+2){border-bottom:0}
+.cell .led{font-weight:700;font-size:14px}
+.uenr{display:grid;gap:3px;font-weight:700;font-size:13px}
+.uenr span{background:#fff;color:#111;font:15px "Share Tech Mono",monospace;padding:1px 6px;min-width:84px}
+.rbox{position:relative}
+.cover{position:absolute;inset:-6px -6px -6px -6px;border-radius:4px;border:2px solid rgba(255,255,255,.75);background:linear-gradient(160deg,rgba(255,255,255,.45),rgba(255,255,255,.12));transform-origin:top;transition:transform .25s;z-index:2;font-size:10px;color:#111;display:grid;place-items:end center;padding-bottom:2px}
+.cover.open{transform:perspective(200px) rotateX(70deg) translateY(-10px)}
+@media(max-width:420px){.k{width:46px;height:46px;border-width:4px}.cell{padding:8px;min-height:74px}.cell .led{font-size:13px}}
+/* Tür */
+.fbfbody{position:relative}
+.door{position:absolute;inset:0;background:rgba(210,220,228,.28);backdrop-filter:blur(1.5px);display:grid;place-items:center;z-index:3;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
+.door[hidden]{display:none}
+.door button,.lock button{border:0;border-radius:30px;background:#fff;color:#111;padding:12px 20px;min-height:48px;display:flex;gap:10px;align-items:center;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.lock{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;color:#ddd;font-size:14px;padding:2px 4px}
+.lock button{padding:8px 14px;min-height:44px;box-shadow:none}
+</style>
+
+<!-- FAT -->
+<div class="dev fat">
+  <div class="ttl">Feuerwehr-Anzeigetableau</div>
+  <div class="disp">
+    <div class="cap">Meldergruppe / Melder</div>
+    <div class="lb" style="grid-row:2">erste<br>Meldung</div>
+    <div class="lb" style="grid-row:3">letzte<br>Meldung</div>
+    <div class="lcd" id="lcd" aria-live="polite"><div id="l1"></div><div id="l2"></div></div>
+    <div class="ln"></div>
+  </div>
+  <div class="fatops">
+    <div>
+      <div class="arr">⬆<button class="k" id="kUp" aria-label="Weitere Meldungen aufwärts"></button></div>
+      <span>weitere Meldungen</span>
+      <div class="arr">⬇<button class="k" id="kDn" aria-label="Weitere Meldungen abwärts"></button></div>
+    </div>
+    <div class="mid">
+      <div><span>Anzeigeebene</span><button class="k" id="kEb" aria-label="Anzeigeebene, lang drücken: Historie"></button><span>&gt; 5 s: Historie</span></div>
+      <div><span>Summer ab</span><button class="k" id="kSu" aria-label="Summer ab, lang drücken: Test"></button><span>&gt; 5 s: Test</span></div>
+    </div>
+    <div class="ledcol">
+      <div class="led g" id="fBetr"><i></i>Betrieb</div>
+      <div class="led r" id="fAlarm"><i></i>Alarm</div>
+      <div class="led o" id="fStoer"><i></i>Störung</div>
+      <div class="led o" id="fAbsch"><i></i>Abschaltung</div>
+    </div>
+  </div>
+</div>
+
+<!-- FBF -->
+<div class="dev fbf">
+  <div class="ttl">Feuerwehr-Bedienfeld</div>
+  <div class="fbfbody">
+    <div class="fgrid">
+      <div class="cell"><div class="led g" id="bBetr"><i></i>Bedienfeld<br>in Betrieb</div></div>
+      <div class="cell"><div class="led r" id="bUe"><i></i>ÜE<br>ausgelöst</div></div>
+      <div class="cell"><div class="led r" id="bLa"><i></i>Löschanlage<br>ausgelöst</div></div>
+      <div class="cell"><div class="led y" id="lBf"><i></i>Brandfall-<br>Steuerungen ab</div><button class="k" data-fbf="bf" aria-label="Brandfallsteuerungen ab"></button></div>
+      <div class="cell"><div class="led y" id="lAk"><i></i>Akustische<br>Signale ab</div><button class="k" data-fbf="ak" aria-label="Akustische Signale ab"></button></div>
+      <div class="cell"><div class="led r" id="lRst"><i></i>BMZ<br>rückstellen</div><div class="rbox"><button class="cover" id="cover" aria-label="Schutzklappe öffnen">Klappe</button><button class="k" data-fbf="rst" id="kRst" aria-label="BMZ rückstellen" disabled></button></div></div>
+      <div class="cell"><div class="led y" id="lUe"><i></i>ÜE ab</div><button class="k" data-fbf="ue" aria-label="Übertragungseinrichtung ab"></button></div>
+      <div class="cell"><div class="uenr">ÜE Nr<span>4711</span>prüfen</div><button class="k" data-fbf="pr" aria-label="ÜE prüfen"></button></div>
+    </div>
+    <div class="door" id="door"><button id="openDoor"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="12" r="4.5" fill="none" stroke="#111" stroke-width="2"/><path d="M11.5 12H22M18 12v4M21 12v3" stroke="#111" stroke-width="2" fill="none"/></svg>Mit Feuerwehrschlüssel öffnen</button></div>
+  </div>
+</div>
+<div class="lock"><span id="doorTxt">FBF verschlossen</span><button id="closeDoor">Tür schließen</button></div>
+</section>
+
+<section class="pult" aria-label="Ausbilderpult">
+<style>
+.pult{display:grid;gap:16px}
+.box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px}
+.box h2{font-size:24px;margin-bottom:4px}
+.box h3{font-size:17px;margin:16px 0 8px}
+.note{color:var(--mut);font-size:14px;margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.b{border:1px solid #bdbdbd;background:#fff;color:var(--ink);border-radius:8px;padding:9px 13px;min-height:44px;text-align:left;font-size:15px}
+.b.pri{background:#111;border-color:#111;color:#fff}
+.mlist{display:grid;gap:6px}
+.m{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 10px;border-radius:8px;background:var(--soft)}
+.m b{font-size:15px}
+.m span{display:block;color:var(--mut);font-size:13px}
+.m.act{background:#fde4e2;box-shadow:inset 3px 0 0 var(--red)}
+.m button{min-height:40px;padding:6px 10px;border-radius:6px;border:1px solid #bdbdbd;background:#fff;color:var(--ink);font-size:14px}
+.m button:disabled{opacity:.4}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:14px;padding:4px 10px;border-radius:20px;background:#ececec;color:#444}
+.chip.on{background:var(--red);color:#fff}
+.chip.off{background:#ffd21a;color:#111}
+.log{max-height:260px;overflow:auto;font:14px/1.45 "Share Tech Mono",monospace;margin:0;padding:0;list-style:none}
+.log li{padding:3px 0;border-bottom:1px dashed var(--line)}
+.err{color:var(--red);font-weight:700}
+.warn{color:#a35a00;font-weight:700}
+.ok{color:#1f7a2a}
+.eval{margin:10px 0 0;padding-left:20px}
+</style>
+
+<div class="box">
+  <h2>Ausbilderpult</h2>
+  <p class="note">Übungsobjekt „Gewerbehalle Musterstraße 12“ – frei erfunden.</p>
+
+  <h3>Szenario starten</h3>
+  <div class="btns" id="scen"></div>
+
+  <h3>Melder einzeln steuern</h3>
+  <div class="mlist" id="mlist"></div>
+
+  <h3>Gebäudezustand</h3>
+  <div class="chips" id="chips"></div>
+
+  <h3>Sonstiges</h3>
+  <div class="btns">
+    <button class="b" id="stoer">Störung einspielen</button>
+    <button class="b" id="sound">Summer-Ton: an</button>
+    <button class="b pri" id="evalBtn">Übung auswerten</button>
+    <button class="b" id="resetAll">Alles zurücksetzen</button>
+  </div>
+  <ul class="eval" id="eval"></ul>
+</div>
+
+<div class="box">
+  <h2>Protokoll</h2>
+  <ul class="log" id="log"><li>Noch keine Ereignisse.</li></ul>
+</div>
+</section>
+</main>
+
+<script>
+{
+const MEL=[
+ {id:'1/1',typ:'Rauchmelder',ort:'EG Lager Nord',lk:1,zus:'Zugang Tor 2, Hochregal'},
+ {id:'1/2',typ:'Rauchmelder',ort:'EG Lager Süd',lk:2,zus:'Zugang Tor 2'},
+ {id:'2/1',typ:'Handfeuermelder',ort:'EG Ausgang Ost',lk:3,zus:'Neben Treppenhaus T1',hand:true},
+ {id:'3/1',typ:'Rauchm. Zw.-Decke',ort:'OG Büro 2.04',lk:4,zus:'Revisionsöffnung Flur'},
+ {id:'4/1',typ:'Wärmemelder',ort:'EG Sozialraum Küche',lk:5,zus:'Häufig Kochdunst'},
+ {id:'5/1',typ:'Sprinkler Strömung',ort:'UG Sprinklerzentrale',lk:6,zus:'Gruppe 1 Halle',lo:true}
+];
+const SC=[
+ {n:'Täuschungsalarm Küche',s:[['4/1',0]]},
+ {n:'Folgealarm Lager',s:[['1/1',0],['1/2',8]]},
+ {n:'Handmelder bleibt gedrückt',s:[['2/1',0]]},
+ {n:'Zwischendecke Büro',s:[['3/1',0]]},
+ {n:'Sprinkler ausgelöst',s:[['5/1',0],['1/2',12]]}
+];
+const S={act:{},al:[],sel:0,eb:0,hist:[],hm:false,hi:0,test:false,ue:false,ak:false,bf:false,ueOut:false,akOn:false,bfOn:false,la:false,buz:false,st:false,door:false,cover:false,rsting:false,snd:true,t0:null,timers:[]};
+const $=i=>document.getElementById(i);
+const pad=n=>String(n).padStart(2,'0');
+const now=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())};
+const mel=id=>MEL.find(m=>m.id===id);
+const logs=[];
+function log(t,c){const el=S.t0?Math.round((Date.now()-S.t0)/1000):0;logs.unshift({t:now(),e:'+'+pad(Math.floor(el/60))+':'+pad(el%60),m:t,c:c||''});renderLog()}
+function renderLog(){$('log').innerHTML=logs.length?logs.map(l=>`<li class="${l.c}">${l.t} ${l.e}  ${l.m}</li>`).join(''):'<li>Noch keine Ereignisse.</li>'}
+
+/* BMZ-Logik */
+function trigger(id){
+  if(S.act[id])return;
+  const m=mel(id);S.act[id]=true;if(!S.t0)S.t0=Date.now();
+  if(!S.al.find(a=>a.id===id)){S.al.push({id,t:now()});S.hist.unshift({id,t:now()})}
+  S.sel=S.al.length-1;
+  log(`Melder ${id} ausgelöst (${m.typ}, ${m.ort})`);
+  alarmOut();render();
+}
+function alarmOut(){
+  if(!S.ue&&!S.ueOut){S.ueOut=true;log('ÜE ausgelöst – Alarm an ILS übertragen')}
+  if(!S.ak)S.akOn=true;
+  if(!S.bf)S.bfOn=true;
+  if(S.al.some(a=>mel(a.id).lo))S.la=true;
+  S.buz=true;
+}
+function rst(){
+  if(S.rsting)return;
+  log('FBF: BMZ rückstellen');S.rsting=true;render();
+  setTimeout(()=>{
+    S.rsting=false;
+    const still=Object.keys(S.act).filter(k=>S.act[k]);
+    S.al=[];S.sel=0;S.ueOut=false;S.akOn=false;S.bfOn=false;S.la=false;S.buz=false;
+    if(still.length){
+      log('Rückstellung erfolglos – noch ausgelöst: '+still.join(', '),'err');
+      still.forEach(id=>S.al.push({id,t:now()}));S.sel=S.al.length-1;
+      if(!S.ue)log('FEHLER: Erneute Alarmierung der ILS (ÜE war nicht abgeschaltet)','err');
+      alarmOut();
+    }else log('BMZ in Ruhe','ok');
+    render();
+  },2000);
+}
+function fbf(k){
+  if(!S.door)return;
+  if(k==='rst'){if(S.cover)rst();return}
+  if(k==='ue'){S.ue=!S.ue;log('FBF: ÜE '+(S.ue?'ab':'wieder ein'))}
+  if(k==='ak'){S.ak=!S.ak;S.akOn=!S.ak&&S.al.length>0;log('FBF: Akustische Signale '+(S.ak?'ab':'wieder ein'))}
+  if(k==='bf'){S.bf=!S.bf;S.bfOn=!S.bf&&S.al.length>0;log('FBF: Brandfallsteuerungen '+(S.bf?'ab':'wieder ein'))}
+  if(k==='pr'){
+    if(S.ue)log('FBF: ÜE prüfen – keine Wirkung, ÜE ist abgeschaltet','warn');
+    else{S.ueOut=true;log('FBF: ÜE prüfen – Prüfalarm an ILS gesendet (nur nach Absprache!)','warn')}
+  }
+  render();
+}
+
+/* FAT */
+function fmt(a){
+  const m=mel(a.id),g=a.id.split('/'),nr=`${g[0].padStart(3,'0')}/${g[1].padStart(2,'0')}`;
+  if(S.eb===0)return `${nr} ${m.typ}`;
+  if(S.eb===1)return `${nr} ${m.ort} LK${m.lk}`;
+  return `${nr} ${m.zus}`;
+}
+function lines(){
+  if(S.test)return ['████████████████████','████████████████████'];
+  if(S.hm){
+    if(!S.hist.length)return ['Historie','keine Einträge'];
+    const h=S.hist[S.hi],m=mel(h.id);
+    return [`H${S.hi+1}/${S.hist.length} ${h.t}`,`${h.id} ${m.ort}`];
+  }
+  const n=S.al.length;
+  if(n){
+    const sel=S.al[S.sel];
+    return [fmt(S.al[0]),fmt(sel)+(n>1?`  ${S.sel+1}/${n}`:'')];
+  }
+  if(S.st)return ['Störung MG 099','Leitungsunterbrechung'];
+  const d=new Date();
+  return ['Normalbetrieb',`${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()} ${now().slice(0,5)}`];
+}
+function scroll(dir){
+  if(S.hm){const n=S.hist.length;if(n)S.hi=(S.hi+dir+n)%n}
+  else{const n=S.al.length;if(n)S.sel=(S.sel+dir+n)%n}
+  render();
+}
+function ebene(){
+  if(S.hm){S.hm=false;log('FAT: Historie verlassen')}
+  else S.eb=(S.eb+1)%3;
+  render();
+}
+let hmT=null;
+function hmArm(){clearTimeout(hmT);if(S.hm)hmT=setTimeout(()=>{if(S.hm){S.hm=false;log('FAT: Historie nach 10 s ohne Tastendruck verlassen');render()}},10000)}
+function historie(){S.hm=true;S.hi=0;log('FAT: Historie aufgerufen');hmArm();render()}
+function summer(){if(S.buz)log('FAT: Summer ab');S.buz=false;render()}
+function lamptest(){
+  log('FAT: Lampentest');S.test=true;render();
+  const was=S.buz;S.buz=true;
+  setTimeout(()=>{S.test=false;S.buz=was&&S.buz;render()},3000);
+}
+function hold(btn,short,long){
+  let t=null,fired=false;
+  const end=()=>{clearTimeout(t);btn.classList.remove('hold')};
+  btn.addEventListener('pointerdown',e=>{hmArm();fired=false;btn.classList.add('hold');t=setTimeout(()=>{fired=true;end();long()},5000)});
+  btn.addEventListener('pointerup',()=>{if(!fired&&btn.classList.contains('hold')){end();short();hmArm()}});
+  btn.addEventListener('pointerleave',end);btn.addEventListener('pointercancel',end);
+  btn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();short();hmArm()}});
+  btn.addEventListener('contextmenu',e=>e.preventDefault());
+}
+
+/* Anzeige */
+const led=(id,on,bl)=>{const e=$(id);e.classList.toggle('on',!!on);e.classList.toggle('blink',!!bl)};
+function render(){
+  const f=S.al.length>0,ab=S.ue||S.ak||S.bf,T=S.test;
+  const [a,b]=lines();$('l1').textContent=a;$('l2').textContent=b;
+  led('fBetr',1);led('fAlarm',f||T,f&&S.buz&&!T);led('fStoer',S.st||T);led('fAbsch',ab||T);
+  led('bBetr',1);led('bUe',S.ueOut);led('bLa',S.la);
+  led('lUe',S.ue);led('lAk',S.ak);led('lBf',S.bf);led('lRst',S.rsting);
+  $('door').hidden=S.door;$('doorTxt').textContent=S.door?'FBF geöffnet – bedienbar':'FBF verschlossen';
+  $('closeDoor').hidden=!S.door;
+  $('cover').classList.toggle('open',S.cover);$('cover').setAttribute('aria-label',S.cover?'Schutzklappe schließen':'Schutzklappe öffnen');
+  $('kRst').disabled=!S.cover;
+  $('mlist').innerHTML=MEL.map(m=>`<div class="m ${S.act[m.id]?'act':''}"><div><b>${m.id} ${m.typ}</b><span>${m.ort} · LK ${m.lk}</span></div>
+    <button data-t="${m.id}" ${S.act[m.id]?'disabled':''}>Auslösen</button>
+    <button data-f="${m.id}" ${S.act[m.id]?'':'disabled'}>${m.hand?'Glas tauschen':'Vor Ort frei'}</button></div>`).join('');
+  const c=(t,on,off)=>`<span class="chip ${on?'on':off?'off':''}">${t}: ${on?'aktiv':off?'abgeschaltet':'Ruhe'}</span>`;
+  $('chips').innerHTML=c('ILS-Alarm (ÜE)',S.ueOut,S.ue&&!S.ueOut)+c('Hupen/Sirenen im Gebäude',S.akOn,S.ak)+c('Brandfallsteuerung (Aufzug, RWA, Türen)',S.bfOn,S.bf)+c('FAT-Summer',S.buz,false);
+  $('stoer').textContent=S.st?'Störung beheben':'Störung einspielen';
+  $('sound').textContent='Summer-Ton: '+(S.snd?'an':'aus');
+}
+
+/* Summer-Ton */
+let ac=null,beep=0;
+setInterval(()=>{
+  beep++;if(!(S.buz&&S.snd&&ac)||beep%2)return;
+  try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=2400;g.gain.value=.05;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.35)}catch(e){}
+},450);
+setInterval(()=>{if(!S.al.length&&!S.st&&!S.hm&&!S.test)render()},20000);
+document.addEventListener('pointerdown',()=>{if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}},{capture:true});
+
+function clearAll(){
+  S.timers.forEach(clearTimeout);clearTimeout(hmT);
+  Object.assign(S,{act:{},al:[],sel:0,eb:0,hist:[],hm:false,hi:0,test:false,ue:false,ak:false,bf:false,ueOut:false,akOn:false,bfOn:false,la:false,buz:false,st:false,door:false,cover:false,rsting:false,t0:null,timers:[]});
+  logs.length=0;$('eval').innerHTML='';renderLog();render();
+}
+
+/* Ereignisse */
+hold($('kUp'),()=>scroll(-1),()=>scroll(-1));
+hold($('kDn'),()=>scroll(1),()=>scroll(1));
+hold($('kEb'),ebene,historie);
+hold($('kSu'),summer,lamptest);
+document.querySelectorAll('[data-fbf]').forEach(b=>b.addEventListener('click',()=>fbf(b.dataset.fbf)));
+$('cover').addEventListener('click',()=>{if(!S.door)return;S.cover=!S.cover;log('FBF: Schutzklappe '+(S.cover?'geöffnet':'geschlossen'));render()});
+$('openDoor').addEventListener('click',()=>{S.door=true;log('FBF mit Feuerwehrschlüssel geöffnet');render()});
+$('closeDoor').addEventListener('click',()=>{S.door=false;log('FBF geschlossen');render()});
+$('scen').innerHTML=SC.map((s,i)=>`<button class="b" data-s="${i}">${s.n}</button>`).join('');
+$('scen').addEventListener('click',e=>{
+  const b=e.target.closest('[data-s]');if(!b)return;
+  clearAll();const s=SC[b.dataset.s];S.t0=Date.now();log('Szenario: '+s.n);
+  s.s.forEach(([id,sec])=>S.timers.push(setTimeout(()=>trigger(id),sec*1000)));
+});
+$('mlist').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.t)trigger(t.dataset.t);
+  if(t.dataset.f){S.act[t.dataset.f]=false;const m=mel(t.dataset.f);log(`Melder ${m.id} vor Ort ${m.hand?'zurückgesetzt (Glas getauscht)':'frei (Rauch abgezogen)'}`);render()}
+});
+$('stoer').addEventListener('click',()=>{S.st=!S.st;if(S.st)S.buz=true;log(S.st?'Störung MG 099 eingespielt':'Störung behoben');render()});
+$('sound').addEventListener('click',()=>{S.snd=!S.snd;render()});
+$('resetAll').addEventListener('click',clearAll);
+$('evalBtn').addEventListener('click',()=>{
+  const r=[];
+  r.push(S.al.length?['BMZ nicht in Ruhe – Rückstellung fehlt oder Melder noch ausgelöst','err']:['BMZ in Ruhe','ok']);
+  if(S.ue)r.push(['ÜE noch abgeschaltet – vor Verlassen wieder einschalten','err']);
+  if(S.ak)r.push(['Akustische Signale noch abgeschaltet','err']);
+  if(S.bf)r.push(['Brandfallsteuerungen noch abgeschaltet','err']);
+  if(S.cover)r.push(['Schutzklappe „BMZ rückstellen“ noch offen','err']);
+  if(S.door)r.push(['FBF noch offen','err']);
+  if(S.buz)r.push(['FAT-Summer läuft noch','err']);
+  const errs=logs.filter(l=>l.c==='err').length,w=logs.filter(l=>l.c==='warn').length;
+  r.push([errs?`${errs} Fehler im Protokoll`:'Keine Fehler im Ablauf',errs?'err':'ok']);
+  if(w)r.push([`${w} Hinweis(e) im Protokoll`,'warn']);
+  if(S.t0)r.push(['Übungsdauer: '+Math.round((Date.now()-S.t0)/1000)+' s','']);
+  $('eval').innerHTML=r.map(([t,c])=>`<li class="${c}">${t}</li>`).join('');
+  log('Übung ausgewertet');
+});
+render();
+}
+</script>
+</body>
+</html>
